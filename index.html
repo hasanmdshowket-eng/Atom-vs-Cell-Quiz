@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atoms vs. Cells Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a better quiz experience */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+        }
+        .quiz-option {
+            display: block;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0; /* cool-gray-200 */
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .quiz-option:hover {
+            background-color: #f8fafc; /* cool-gray-50 */
+        }
+        input[type="radio"]:checked + .quiz-option {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #eff6ff; /* blue-50 */
+            border-width: 2px;
+        }
+        input[type="radio"] {
+            display: none; /* Hide the default radio button */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-bold text-gray-800">Science Olympiad Practice Quiz</h1>
+            <p class="text-xl text-gray-600 mt-2">Atoms vs. Cells</p>
+        </header>
+
+        <!-- Quiz Form -->
+        <form id="quizForm" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg space-y-8">
+            
+            <!-- Questions will be dynamically inserted here by JavaScript -->
+            <div id="quizContainer" class="space-y-8"></div>
+
+            <!-- Submit Button -->
+            <div class="text-center pt-4">
+                <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-lg text-lg shadow-md transition-transform transform hover:scale-105">
+                    Grade My Quiz
+                </button>
+            </div>
+        </form>
+
+        <!-- Results Section (Initially Hidden) -->
+        <div id="results" class="hidden mt-12 bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+            <h2 id="scoreHeader" class="text-3xl font-bold text-center text-gray-800 mb-6">Your Results</h2>
+            <div id="scoreSummary" class="text-center mb-8">
+                <p class="text-5xl font-extrabold text-blue-600" id="scorePercentage"></p>
+                <p class="text-2xl text-gray-700 mt-2" id="scoreText"></p>
+            </div>
+            <div id="detailedReport" class="space-y-6">
+                <!-- Detailed feedback will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- QUIZ DATA ---
+        // All questions, options, and correct answers are stored here.
+        const quizData = [
+            {
+                section: "Section 1: Knowledge & Fact Checking",
+                question: "According to the study notes, what is the smallest unit of *life*?",
+                options: {
+                    A: "The Atom",
+                    B: "The Cell",
+                    C: "The Molecule",
+                    D: "The Nucleus"
+                },
+                correct: "B"
+            },
+            {
+                question: "What is the smallest unit of *matter* that retains the properties of an element?",
+                options: {
+                    A: "The Atom",
+                    B: "The Cell",
+                    C: "The Molecule",
+                    D: "The Organelle"
+                },
+                correct: "A"
+            },
+            {
+                question: "In the \"Levels of Organization,\" what is the correct first step?",
+                options: {
+                    A: "Molecules combine to make atoms.",
+                    B: "Atoms combine to make molecules.",
+                    C: "Cells combine to make atoms.",
+                    D: "Atoms combine to make cells."
+                },
+                correct: "B"
+            },
+            {
+                question: "What was Dimitri's \"Big Mix-Up\" or misconception in the video?",
+                options: {
+                    A: "He thought cells were larger than atoms.",
+                    B: "He thought atoms were alive.",
+                    C: "He thought only non-living things (like rocks) were made of atoms.",
+                    D: "He thought Life Science and Physical Science were the same."
+                },
+                correct: "C"
+            },
+            {
+                question: "According to \"The Real Truth,\" which of the following is made of ATOMS?",
+                options: {
+                    A: "A living person",
+                    B: "A non-living rock",
+                    C: "A living tree",
+                    D: "All of the above"
+                },
+                correct: "D"
+            },
+            {
+                section: "Section 2: Scientific Principles (True/False)",
+                question: "True or False: \"A cell is the smallest unit of matter.\"",
+                options: {
+                    A: "True",
+                    B: "False"
+                },
+                correct: "B"
+            },
+            {
+                question: "True or False: \"Atoms are the non-living building blocks of all matter, including living things.\"",
+                options: {
+                    A: "True",
+                    B: "False"
+                },
+                correct: "A"
+            },
+            {
+                question: "True or False: \"An atom is a special, living structure.\"",
+                options: {
+                    A: "True",
+                    B: "False"
+                },
+                correct: "B"
+            },
+            {
+                question: "True or False: \"A cell is also a type of matter.\"",
+                options: {
+                    A: "True",
+                    B: "False"
+                },
+                correct: "A"
+            },
+            {
+                question: "True or False: \"According to the lesson, a cell is built *from* atoms.\"",
+                options: {
+                    A: "True",
+                    B: "False"
+                },
+                correct: "A"
+            },
+            {
+                section: "Section 3: Examples, Facts & Explanations",
+                question: "The notes give H₂O (Water) and Proteins as examples of what?",
+                options: {
+                    A: "Atoms",
+                    B: "Cells",
+                    C: "Molecules",
+                    D: "Organelles"
+                },
+                correct: "C"
+            },
+            {
+                question: "Which of the following shows the correct order of building, from smallest to largest?",
+                options: {
+                    A: "Atoms → Molecules → Cell Parts (Organelles) → A Living Cell",
+                    B: "Molecules → Atoms → A Living Cell → Cell Parts (Organelles)",
+                    C: "A Living Cell → Cell Parts (Organelles) → Molecules → Atoms",
+                    D: "Atoms → A Living Cell → Molecules → Cell Parts (Organelles)"
+                },
+                correct: "A"
+            },
+            {
+                question: "Why was Dimitri's idea that \"Living things are made of Cells\" and \"Non-living things are made of Atoms\" a mistake?",
+                options: {
+                    A: "Because living things are not made of cells.",
+                    B: "Because non-living things are also made of cells.",
+                    C: "Because living things (which are made of cells) are *also* made of atoms.",
+                    D: "Because atoms and cells are the same size."
+                },
+                correct: "C"
+            },
+            {
+                question: "What is the \"Missing Link\" that connects Life Science (cells) and Physical Science (atoms)?",
+                options: {
+                    A: "The fact that living things are *not* matter.",
+                    B: "The fact that living things (like people) *are also matter*.",
+                    C: "The fact that atoms are alive.",
+                    D: "The fact that cells are simpler than atoms."
+                },
+                correct: "B"
+            },
+            {
+                question: "The \"Cell Theory\" states that all living things are made of one or more cells. This principle is...",
+                options: {
+                    A: "True, and it proves that atoms are not real.",
+                    B: "False, living things are made of atoms, not cells.",
+                    C: "True, and this does not conflict with the fact that those cells are built from atoms.",
+                    D: "False, only animals are made of cells, not plants."
+                },
+                correct: "C"
+            },
+            {
+                section: "Section 4: Situational, Analytical & Contextual",
+                question: "Dimitri wants to organize his science models into two boxes: [Box 1: Made of Atoms] and [Box 2: Made of Cells]. What is the biggest logical problem with this plan?",
+                options: {
+                    A: "Box 1 will be empty, because nothing is made of atoms.",
+                    B: "He needs a third box for \"Molecules.\"",
+                    C: "The models in Box 2 (Cells) should *also* go inside Box 1 (Atoms), because cells are made of atoms.",
+                    D: "Box 2 will be empty, because nothing is made of cells."
+                },
+                correct: "C"
+            },
+            {
+                question: "You look through a microscope and see a *living* bacterium. It swims, eats, and reproduces. As the smallest unit of *life*, this bacterium must be...",
+                options: {
+                    A: "A Cell",
+                    B: "An Atom",
+                    C: "A Molecule",
+                    D: "A Rock"
+                },
+                correct: "A"
+            },
+            {
+                question: "(Follow-up to Q17) That same *living* bacterium is also a form of *matter*. Therefore, it must also be built from...",
+                options: {
+                    A: "Only water",
+                    B: "Only cells",
+                    C: "Atoms and molecules",
+                    D: "Only light energy"
+                },
+                correct: "C"
+            },
+            {
+                question: "A scientist studies how a *living* plant cell uses chemical reactions to build sugar (a molecule) from water (a molecule) and light. This scientist is studying...",
+                options: {
+                    A: "Only Physical Science (atoms), because molecules are involved.",
+                    B: "Only Life Science (cells), because it's in a plant.",
+                    C: "Both Life and Physical Science, because a chemical reaction (atoms/molecules) is happening inside a living cell.",
+                    D: "Neither, this is mathematics."
+                },
+                correct: "C"
+            },
+            {
+                question: "What is the most important, fundamental thing that a living human, a living tree, and a non-living diamond *all* have in common?",
+                options: {
+                    A: "They are all made of cells.",
+                    B: "They are all alive.",
+                    C: "They are all non-living.",
+                    D: "They are all forms of matter and are therefore built from atoms."
+                },
+                correct: "D"
+            }
+        ];
+
+        // --- RENDER QUIZ ---
+        // Function to build the quiz HTML from the data
+        function buildQuiz() {
+            const quizContainer = document.getElementById('quizContainer');
+            let html = '';
+
+            quizData.forEach((q, index) => {
+                // Add section header if it exists
+                if (q.section) {
+                    html += `<h2 class="text-2xl font-semibold text-blue-700 border-b-2 border-blue-200 pb-2">${q.section}</h2>`;
+                }
+
+                // Add the question wrapper
+                html += `<div class="question-block" id="q-block-${index}">`;
+                html += `<p class="text-lg font-semibold text-gray-900 mb-4">Q${index + 1}. ${q.question.replace(/\*(.*?)\*/g, '<strong>$1</strong>')}</p>`;
+                
+                // Add options
+                html += `<div class="space-y-3">`;
+                for (const key in q.options) {
+                    html += `
+                        <label>
+                            <input type="radio" name="q${index + 1}" value="${key}">
+                            <span class="quiz-option">
+                                <strong class="mr-2">${key}.</strong> ${q.options[key]}
+                            </span>
+                        </label>
+                    `;
+                }
+                html += `</div></div>`;
+            });
+
+            quizContainer.innerHTML = html;
+        }
+
+        // --- SUBMIT QUIZ ---
+        // Function to handle the quiz submission
+        function handleSubmit(event) {
+            event.preventDefault(); // Stop the form from reloading the page
+
+            let score = 0;
+            const formData = new FormData(event.target);
+            const resultsContainer = document.getElementById('results');
+            const detailedReport = document.getElementById('detailedReport');
+            
+            detailedReport.innerHTML = ''; // Clear old results
+
+            quizData.forEach((q, index) => {
+                const questionNumber = index + 1;
+                const userAnswer = formData.get(`q${questionNumber}`);
+                const correctAnswer = q.correct;
+                const isCorrect = userAnswer === correctAnswer;
+                
+                if (isCorrect) {
+                    score++;
+                }
+
+                // --- Build detailed report entry ---
+                let reportEntry = `
+                    <div class="border p-4 rounded-lg ${isCorrect ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'}">
+                        <p class="font-bold text-gray-800 mb-2">Q${questionNumber}. ${q.question}</p>
+                `;
+
+                if (userAnswer) {
+                    if (isCorrect) {
+                        reportEntry += `
+                            <p class="text-green-700"><span class="font-semibold">Your answer:</span> ${q.options[userAnswer]} (Correct)</p>
+                        `;
+                    } else {
+                        reportEntry += `
+                            <p class="text-red-700"><span class="font-semibold">Your answer:</span> ${q.options[userAnswer]} (Incorrect)</p>
+                            <p class="text-green-700 mt-1"><span class="font-semibold">Correct answer:</span> ${q.options[correctAnswer]}</p>
+                        `;
+                    }
+                } else {
+                    // Handle unanswered questions
+                    reportEntry += `
+                        <p class="text-red-700"><span class="font-semibold">You did not answer this question.</span></p>
+                        <p class="text-green-700 mt-1"><span class="font-semibold">Correct answer:</span> ${q.options[correctAnswer]}</p>
+                    `;
+                }
+
+                reportEntry += `</div>`;
+                detailedReport.innerHTML += reportEntry;
+            });
+
+            // --- Display final score ---
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('scorePercentage').textContent = `${percentage}%`;
+            document.getElementById('scoreText').textContent = `You scored ${score} out of ${quizData.length}`;
+
+            // Show the results section
+            resultsContainer.classList.remove('hidden');
+            
+            // Scroll to results
+            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // --- INITIALIZE ---
+        // Build the quiz when the page loads
+        document.addEventListener('DOMContentLoaded', buildQuiz);
+        
+        // Add submit event listener
+        document.getElementById('quizForm').addEventListener('submit', handleSubmit);
+
+    </script>
+</body>
+</html>
